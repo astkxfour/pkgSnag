@@ -4,14 +4,64 @@ Downloads files from the internet straight onto a PS5. pkgSnag is a payload: loa
 it, then open it from its home screen icon (it opens in the console's browser)
 or from a phone or PC at `http://<PS5 address>:8892`.
 
-## The menu
+![pkgSnag's Download screen](screenshots/01-download.png)
 
-| Tab | What it's for |
-| --- | --- |
-| **Download** | Enter a link (or several, one per line) and an optional name to save the file as. **Open in Browser** opens the link in the console's web browser instead. The last few links are listed below the box for quick reuse. |
-| **Current Download** | Progress, speed and time left for the file that is downloading, with Pause, Resume and Stop. Links added while something is downloading wait in **Up Next**; **Go Next** moves one to the front. |
-| **History** | Every link you've entered, newest first, with how its downloads went underneath: saved, failed, stopped or skipped, with size, speed, folder and any error. A page opened with Open in Browser lists the files caught from it. **Download Again** / **Try Again** (or **Use Link** for a page), **Edit**, **Delete File**, and **Remove** (the link and its entries; files are kept). Filter by Saved or Failed or Stopped. **Clear History** keeps the files. |
-| **Settings** | Download folder (internal storage, or a USB or extended drive when one is plugged in), what to do when a file with the same name exists, how many times to retry after a dropped connection, notifications, whether to remember links, the home screen icon, and Stop pkgSnag. |
+## The screens
+
+The menu on the left switches between four screens.
+
+### Download
+
+![Download](screenshots/01-download.png)
+
+Paste or type a file's link (or several, one per line) and press **Download**.
+**Save as** is optional: it names the file yourself instead of using the name
+the server gives. **Open in Browser** opens the link in the console's web
+browser instead, for sites that want a captcha ticked or a page loaded first
+(see [Sites with a captcha](#sites-with-a-captcha)); pkgSnag catches the
+download link there. Under the box is where files are saved and how much space
+is free, with **Change** to pick another folder. **Recent Links** lists the
+last few links for quick reuse.
+
+### Current Download
+
+![Current Download](screenshots/02-current-download.png)
+
+The file that's downloading, with its progress, speed and time left, and
+**Pause**, **Resume** and **Stop**. Links added while something is downloading
+wait in **Up Next**, in order; **Go Next** moves one to the front, and each can
+be removed. With nothing downloading, **Download a File** goes back to the
+Download screen.
+
+### History
+
+![History](screenshots/03-history.png)
+
+Every link you've entered, newest first, with how its downloads went underneath:
+saved, failed, stopped or skipped, with size, speed, folder and any error. A
+page opened with Open in Browser lists the files caught from it. Each link has
+**Download Again** or **Try Again** (or **Use Link** for a page), **Edit** to
+put it back in the link box, and **Remove** (the link and its entries); each
+saved file has **Delete File**. **All**, **Saved** and **Failed or Stopped**
+filter the list. **Clear History** empties it; removing or clearing never
+deletes downloaded files.
+
+### Settings
+
+![Settings](screenshots/04-settings.png)
+
+- **Downloads:** where files are saved (pkgSnag's folder on internal storage,
+  or a USB or extended drive when one is plugged in) with the free space there,
+  what to do when a file with the same name is already there (keep both by
+  adding a number, replace it, or skip the download), and how many times to try
+  again after a dropped connection.
+- **Notifications:** a console notification when a file is saved or a download
+  fails.
+- **History:** whether to remember the links you enter.
+- **Home Screen:** the pkgSnag icon on the PS5 home screen.
+- **About:** the version, the address to open pkgSnag from a phone or PC, and
+  **Stop pkgSnag**, which ends the payload (waiting downloads carry on the next
+  time it starts).
 
 ## How downloads behave
 
