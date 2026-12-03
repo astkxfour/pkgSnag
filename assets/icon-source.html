@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta name="viewport" content="width=512"><style>html,body{margin:0;width:512px;height:512px;overflow:hidden;background:#05070f}</style></head><body>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="bg" cx="70%" cy="-10%" r="120%"><stop offset="0" stop-color="#2a4486"/><stop offset=".5" stop-color="#0d1838"/><stop offset="1" stop-color="#04060e"/></radialGradient>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bcd3ff"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<g transform="translate(-14 0)" filter="url(#glow)" fill="none" stroke="url(#h)" stroke-linecap="round" stroke-linejoin="round">
+  <!-- the hook: eye, shank, bend, point with barb -->
+  <circle cx="300" cy="104" r="26" stroke-width="22"/>
+  <path d="M300 130 V318 a92 92 0 0 1 -184 0 V246" stroke-width="34"/>
+  <path d="M116 240 L156 288" stroke-width="24"/>
+  <!-- down arrow -->
+  <path d="M398 200 V330 M356 290 l42 42 42 -42" stroke="#7fb0ff" stroke-width="26"/>
+</g>
+</svg></body></html>

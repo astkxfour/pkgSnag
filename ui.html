@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pskSnag v@VERSION@</title>
+<link rel="icon" href="/icon.png">
+<style>
+:root{
+  --bg1:#1b2d5c; --bg2:#0b1230; --bg3:#04060e;
+  --text:#ffffff; --sub:#a7b0c6; --dim:#6f7890;
+  --line:rgba(255,255,255,.08);
+  --focus-fill:rgba(255,255,255,.13);
+  --focus-ring:rgba(255,255,255,.92);
+  --glow:0 0 0 2px var(--focus-ring),0 0 18px 2px rgba(160,200,255,.35);
+  --accent:#3b7bff; --good:#8fd18f; --bad:#f0a0a0; --warn:#e8c47a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  font-weight:300;color:var(--text);line-height:1.4;
+  background:#05070f radial-gradient(ellipse 120% 80% at 70% -10%,var(--bg1) 0%,var(--bg2) 50%,var(--bg3) 100%) fixed;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit}
+header{display:flex;align-items:center;justify-content:space-between;padding:34px 56px 26px}
+header h1{margin:0;font-weight:300;font-size:32px;display:flex;align-items:center;gap:14px}
+header h1 img{width:40px;height:40px;border-radius:10px}
+#ver{font-size:.55em;color:var(--sub)}
+#clock{font-size:22px;opacity:.9}
+main{display:flex;padding:0 56px 72px}
+nav{width:340px;flex:none;padding-right:32px;border-right:1px solid var(--line)}
+section{flex:1;min-width:0;padding-left:52px;max-width:1000px}
+
+.nav-item{display:flex;align-items:center;gap:16px;width:100%;background:none;border:0;
+  color:var(--sub);font-size:20px;text-align:left;padding:17px 20px;border-radius:10px;
+  cursor:pointer;margin-bottom:8px}
+.nav-item svg{width:24px;height:24px;flex:none;opacity:.85}
+.nav-item span{white-space:nowrap}
+.nav-item .short{display:none}
+.nav-item.active{color:var(--text);background:rgba(255,255,255,.06)}
+.nav-item:hover,.nav-item:focus-visible{outline:0;color:var(--text);background:var(--focus-fill);box-shadow:var(--glow)}
+.badge{margin-left:auto;font-size:13px;color:#fff;background:var(--accent);border-radius:11px;
+  padding:2px 9px;font-weight:500}
+.badge:empty{display:none}
+
+.panel{display:none}.panel.show{display:block}
+.group-title{font-size:22px;font-weight:400;color:#fff;letter-spacing:.1px;margin:48px 20px 16px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px}
+.group-title:first-child{margin-top:6px}
+.group-title .btn{font-size:14px;padding:8px 14px}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;
+  min-height:70px;padding:18px 22px;margin:0 0 8px;background:none;border:0;border-radius:10px;
+  color:var(--text);font-size:19px;text-align:left}
+.row .label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.row .desc{font-size:14.5px;line-height:1.5;color:var(--sub);overflow-wrap:anywhere}
+.row .value{color:var(--sub);font-size:17px;text-align:right}
+label.row{cursor:pointer}
+label.row:hover,label.row:focus-within,.row.input:focus-within{outline:0;background:var(--focus-fill);box-shadow:var(--glow)}
+.row.input{flex-direction:column;align-items:stretch;gap:14px}
+.field{display:flex;gap:12px;align-items:flex-start}
+.field input,.field select,.field textarea{flex:1;min-width:0;font-size:18px;color:var(--text);
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:13px 16px;outline:0}
+.field textarea{resize:vertical;min-height:56px;line-height:1.45}
+.field select option{background:#0b1230}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+.row select{font-size:16px;color:var(--text);background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);
+  border-radius:8px;padding:10px 12px;outline:0}
+.row select option{background:#0b1230}
+
+.btn{flex:none;padding:11px 18px;border-radius:8px;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.09);color:var(--text);font-size:15px;cursor:pointer;white-space:nowrap}
+.btn:hover,.btn:focus-visible{outline:0;background:var(--focus-fill);box-shadow:var(--glow)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.btn.danger{color:var(--bad)}
+.btn.armed{background:#8a2a2a;border-color:#c04848;color:#fff}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+.switch{position:relative;flex:none;width:52px;height:30px}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.switch i{position:absolute;inset:0;border-radius:15px;background:rgba(255,255,255,.18);transition:background .2s;pointer-events:none}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch input:checked+i{background:var(--accent)}
+.switch input:checked+i::after{transform:translateX(22px)}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:4px 20px 18px}
+.chip{padding:9px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);
+  color:var(--sub);font-size:14px;cursor:pointer}
+.chip.sel{color:#fff;border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.14)}
+.chip:hover,.chip:focus-visible{outline:0;color:var(--text);background:var(--focus-fill);box-shadow:var(--glow)}
+
+/* the download that is running */
+.cur{padding:24px 26px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.cur .name{font-size:24px;overflow-wrap:anywhere}
+.cur .url{font-size:14px;color:var(--sub);margin-top:6px;overflow-wrap:anywhere}
+.cur .big{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-top:22px}
+.cur .pct{font-size:44px;font-weight:200}
+.cur .bar{height:8px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.stat{padding:12px 14px;border-radius:10px;background:rgba(0,0,0,.25)}
+.stat .k{font-size:13px;color:var(--sub)}
+.stat .v{font-size:19px;margin-top:4px}
+.cur .msg{font-size:15px;color:var(--sub);margin-top:16px;overflow-wrap:anywhere}
+.cur .msg.bad{color:var(--bad)}.cur .msg.good{color:var(--good)}
+.cur .btns{justify-content:flex-start;margin-top:20px}
+.bar{height:5px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9ec2ff,#fff);transition:width .6s}
+.bar.unknown i{width:30%!important;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+
+/* list items */
+.item{display:flex;align-items:center;gap:18px;padding:16px 22px;border-radius:10px;margin-bottom:10px;background:rgba(255,255,255,.035)}
+.item .t{flex:1;min-width:0}
+.item .n{font-size:17px;overflow-wrap:anywhere}
+.item .d{font-size:13.5px;color:var(--sub);margin-top:5px;overflow-wrap:anywhere;line-height:1.5}
+.item .d.err{color:var(--bad)}
+.item .btn{padding:9px 14px}
+.res{display:flex;align-items:center;gap:12px;margin-top:10px;padding:9px 12px;border-radius:8px;background:rgba(0,0,0,.2)}
+.res .t2{flex:1;min-width:0;font-size:13.5px;color:var(--sub);line-height:1.5;overflow-wrap:anywhere}
+.res .t2 b{font-weight:500;color:var(--text)}
+.res .btn{padding:6px 11px;font-size:13.5px}
+.res .tag{margin-left:0;margin-right:4px}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:2px 8px;border-radius:9px;margin-left:8px;
+  vertical-align:2px;background:rgba(255,255,255,.12);color:var(--sub)}
+.tag.done{background:rgba(127,216,143,.16);color:var(--good)}
+.tag.failed{background:rgba(240,160,160,.16);color:var(--bad)}
+.tag.warn{background:rgba(232,196,122,.16);color:var(--warn)}
+
+.empty{color:var(--sub);font-size:16px;padding:22px 22px}
+.note{font-size:14px;color:var(--sub);margin:14px 22px 0;line-height:1.65}
+.note b{color:var(--text);font-weight:500}
+.note a{color:#9ec2ff}
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);
+  background:rgba(20,28,52,.97);border:1px solid rgba(255,255,255,.15);border-radius:12px;
+  padding:14px 22px;font-size:16px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px);z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast.bad{border-color:rgba(240,160,160,.5)}
+
+@media (max-width:760px){
+  header{padding:20px 16px 14px}
+  header h1{font-size:23px}
+  header h1 img{width:30px;height:30px;border-radius:8px}
+  #clock{font-size:17px}
+  main{flex-direction:column;padding:0 16px 48px}
+  nav{width:auto;border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px;display:flex;gap:6px;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  .nav-item{flex:0 0 auto;min-width:66px;width:auto;font-size:12.5px;padding:10px 8px;margin:0;
+    flex-direction:column;gap:4px;justify-content:center;text-align:center;position:relative}
+  .nav-item svg{width:20px;height:20px}
+  .nav-item .long{display:none}.nav-item .short{display:inline}
+  .nav-item .badge{position:absolute;top:2px;right:2px;font-size:11px;padding:1px 6px}
+  section{padding:20px 0 0}
+  .group-title{font-size:19px;margin:36px 12px 12px}
+  .row{font-size:16px;min-height:58px;padding:14px 16px;gap:14px}
+  .field{flex-wrap:wrap}
+  .field .btn{flex:1}
+  .field input{flex-basis:100%}
+  .item{flex-wrap:wrap;padding:14px 16px}
+  .item .t{flex-basis:100%}
+  .item .btns{justify-content:flex-start}
+  .cur{padding:18px}
+  .cur .pct{font-size:34px}
+  .stats{grid-template-columns:1fr 1fr}
+  .note{margin:14px 14px 0}
+}
+/* TV mode (PS5 browser): bigger targets, clear highlight */
+.tv .btn{padding:14px 24px;font-size:17px}
+.tv .item .btn{padding:12px 18px}
+.tv .chip{padding:12px 20px;font-size:16px}
+.tv .row{min-height:80px}
+.tv .nav-item{font-size:22px;padding:19px 22px}
+.tv .field input,.tv .field select,.tv .field textarea{padding:16px 18px;font-size:19px}
+.tv :focus{outline:0}
+.tv .btn:focus,.tv .chip:focus,.tv .nav-item:focus,.tv a:focus,
+.tv .field input:focus,.tv .field select:focus,.tv .field textarea:focus,.tv .row select:focus{box-shadow:var(--glow);background-color:var(--focus-fill)}
+.switch input:focus-visible+i,.tv .switch input:focus+i{box-shadow:var(--glow)}
+.tv label.row:focus-within,.tv .row.input:focus-within{background:var(--focus-fill);box-shadow:var(--glow)}
+</style>
+</head>
+<body>
+<header>
+  <h1><img src="/icon.png" alt="">pskSnag<span id="ver">v@VERSION@</span></h1>
+  <div id="clock"></div>
+</header>
+<main>
+  <nav>
+    <button class="nav-item active" data-p="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span>Download</span></button>
+    <button class="nav-item" data-p="current"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span class="long">Current Download</span><span class="short">Current</span><span class="badge" id="b-cur"></span></button>
+    <button class="nav-item" data-p="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>History</span></button>
+    <button class="nav-item" data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></button>
+  </nav>
+
+  <section>
+    <!-- Download -->
+    <div class="panel show" id="p-download">
+      <div class="group-title">Download a File</div>
+      <div class="row input">
+        <div class="label"><span class="desc">Paste or type the file's link. For several files, put one link on each line. If the site wants you to tick a check box first, use Open in Browser: solve it there and pskSnag catches the download link.</span></div>
+        <div class="field">
+          <textarea id="url" rows="2" placeholder="https://example.com/file.zip" autocomplete="off" autocapitalize="off" spellcheck="false" data-tvstart></textarea>
+        </div>
+        <div class="field">
+          <input id="name" placeholder="Save as (optional, e.g. game-backup.zip)" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="btn" id="open">Open in Browser</button>
+          <button class="btn primary" id="go">Download</button>
+        </div>
+      </div>
+      <div class="note" id="saveTo"></div>
+      <div id="grab" style="margin-top:18px"></div>
+      <div class="group-title">Recent Links</div>
+      <div id="recent"></div>
+    </div>
+
+    <!-- Current Download -->
+    <div class="panel" id="p-current">
+      <div class="group-title">Current Download</div>
+      <div id="cur"></div>
+      <div class="group-title"><span id="qTitle">Up Next</span></div>
+      <div id="queue"></div>
+    </div>
+
+    <!-- History: the links, each with what it downloaded -->
+    <div class="panel" id="p-history">
+      <div class="group-title"><span>History</span><button class="btn danger" id="hClear">Clear History</button></div>
+      <div class="note" style="margin:-6px 22px 14px">Links you've entered, newest first, with how their downloads went. Clearing keeps the files.</div>
+      <div class="chips" id="hFilter">
+        <button class="chip sel" data-f="all">All</button>
+        <button class="chip" data-f="done">Saved</button>
+        <button class="chip" data-f="failed">Failed or Stopped</button>
+      </div>
+      <div id="hist"></div>
+    </div>
+
+    <!-- Settings -->
+    <div class="panel" id="p-settings">
+      <div class="group-title">Downloads</div>
+      <div class="row input">
+        <div class="label">Save Files To<span class="desc" id="sFree"></span></div>
+        <div class="field">
+          <select id="sPreset"></select>
+        </div>
+        <div class="field" id="sCustomRow" hidden>
+          <input id="sDir" placeholder="/data/MyFolder" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="btn primary" id="sDirSave">Save</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label">When a File Already Exists<span class="desc">A file with the same name is already in the folder.</span></div>
+        <select id="sExists">
+          <option value="0">Keep both (adds a number)</option>
+          <option value="1">Replace it</option>
+          <option value="2">Skip the download</option>
+        </select>
+      </div>
+      <div class="row">
+        <div class="label">Tries After a Dropped Connection<span class="desc">pskSnag carries on from where it stopped when the server allows that.</span></div>
+        <select id="sRetries">
+          <option>0</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option>
+        </select>
+      </div>
+
+      <div class="group-title">Notifications</div>
+      <label class="row"><div class="label">Notify When a Download Ends<span class="desc">A console notification when a file is saved or a download fails.</span></div>
+        <span class="switch"><input type="checkbox" id="sNotify"><i></i></span></label>
+
+      <div class="group-title">History</div>
+      <label class="row"><div class="label">Remember Links<span class="desc">Keep the links you enter in History.</span></div>
+        <span class="switch"><input type="checkbox" id="sKeep"><i></i></span></label>
+
+      <div class="group-title">Home Screen</div>
+      <label class="row"><div class="label">Home Screen Icon<span class="desc" id="sIconState">Opens pskSnag in the console's browser.</span></div>
+        <span class="switch"><input type="checkbox" id="sIcon"><i></i></span></label>
+
+      <div class="group-title">About</div>
+      <div class="row"><div class="label">Version<span class="desc" id="sAbout"></span></div><span class="value">v@VERSION@</span></div>
+      <div class="row"><div class="label">Stop pskSnag<span class="desc">Ends the payload. Downloads that are waiting or half done carry on the next time pskSnag starts.</span></div>
+        <button class="btn danger" id="sQuit">Stop pskSnag</button></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var tab="download", ST={current:null,queue:[],last:null,now:0}, SET=null, H=[], D=[], hFilter="all", lastRender={};
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmtSize(b){if(b==null||b<0)return "?";var u=["B","KB","MB","GB","TB"],i=0;
+  while(b>=1024&&i<4){b/=1024;i++}return (i?b.toFixed(b<10?2:1):b)+" "+u[i]}
+function fmtDur(s){s=Math.max(0,Math.round(s));if(s<60)return s+" s";
+  var m=Math.floor(s/60);if(m<60)return m+" min "+(s%60)+" s";var h=Math.floor(m/60);return h+" h "+(m%60)+" min"}
+function ago(t,now){if(!t)return "";var d=Math.max(0,Math.floor((now||Date.now()/1000)-t));
+  if(d<60)return "just now";if(d<3600)return Math.floor(d/60)+" min ago";
+  if(d<86400)return Math.floor(d/3600)+" h ago";if(d<86400*7)return Math.floor(d/86400)+" days ago";
+  return new Date(t*1000).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})}
+function toast(msg,bad){var t=$("toast");t.textContent=msg;t.className="toast on"+(bad?" bad":"");
+  clearTimeout(toast.h);toast.h=setTimeout(function(){t.className="toast"},3500)}
+function getJSON(p){return fetch(p,{cache:"no-store"}).then(function(r){return r.json()})}
+function post(path,params,quiet){
+  var body=Object.keys(params||{}).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(params[k])}).join("&");
+  return fetch(path,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body})
+    .then(function(r){return r.json()})
+    .then(function(j){if(j.msg&&(!quiet||!j.ok))toast(j.msg,!j.ok);return j})
+    .catch(function(){toast("Lost contact with pskSnag. Is it still running?",true);return {ok:false}});
+}
+/* only redraw a list when it changed and nobody is typing in it */
+function setHtml(id,html){
+  if(lastRender[id]===html)return;
+  var el=$(id);
+  if(el.contains(document.activeElement)&&/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))return;
+  var focusKey=document.activeElement&&el.contains(document.activeElement)?document.activeElement.dataset.key:null;
+  lastRender[id]=html;el.innerHTML=html;rearm(el);
+  if(focusKey){var f=el.querySelector('[data-key="'+focusKey+'"]');if(f)f.focus({preventScroll:true})}
+}
+/* a button that needs a second press within 3 s */
+/* Buttons waiting for their second press, by data-key. A list or the
+ * download card is redrawn while its numbers change, which puts a fresh
+ * button in place; rearm() gives it back the "Stop?" look, so the second
+ * press still counts. */
+var ARMED={}, armSeq=0;
+function rearm(el){
+  Object.keys(ARMED).forEach(function(k){
+    if(ARMED[k].until<=Date.now())return;
+    var b=el.querySelector('[data-key="'+k+'"]');
+    if(b&&!b.classList.contains("armed")){b.dataset.label=b.textContent;b.classList.add("armed");b.textContent=ARMED[k].label}
+  });
+}
+function armedBtn(k,btn){return (k&&document.querySelector('[data-key="'+k+'"]'))||btn}
+function armed(btn,label){
+  var k=btn.dataset.key, a=k&&ARMED[k];
+  if(btn.classList.contains("armed")||(a&&a.until>Date.now())){
+    if(k)delete ARMED[k];
+    if(btn.classList.contains("armed")){btn.classList.remove("armed");btn.textContent=btn.dataset.label}
+    return true;
+  }
+  label=label||"Press again";
+  var seq=++armSeq;
+  btn.dataset.label=btn.textContent;btn.classList.add("armed");btn.textContent=label;
+  if(k)ARMED[k]={until:Date.now()+4000,label:label,seq:seq};
+  setTimeout(function(){
+    if(k){if(!ARMED[k]||ARMED[k].seq!==seq)return;delete ARMED[k]}
+    var b=armedBtn(k,btn);
+    if(b.classList.contains("armed")){b.classList.remove("armed");b.textContent=b.dataset.label}
+  },4000);
+  return false;
+}
+function host(u){var m=/^[a-z]+:\/\/([^\/?#]+)/i.exec(u);return m?m[1]:u}
+/* "https://site/a/My%20File.zip?x=1" -> "My File.zip" */
+function fileOf(u){var p=String(u).replace(/^[a-z]+:\/\/[^\/]*/i,"").split(/[?#]/)[0].split("/").pop();
+  try{p=decodeURIComponent(p)}catch(e){}return p||host(u)}
+
+/* a link to the file itself: its last part has a file extension that
+ * isn't a web page's ("…/d/AbC/dummy.bin", "…/game.zip") */
+function looksLikeFile(url){
+  var last=String(url).replace(/^[a-z]+:\/\/[^\/]*/i,"").split(/[?#]/)[0].split("/").pop();
+  var m=/\.([a-z0-9]{1,5})$/i.exec(last);
+  return !!m&&!/^(html?|php|aspx?|jsp|cgi)$/i.test(m[1]);
+}
+/* a site's page that needs Open in Browser, not a file link: pages that
+ * were opened in the browser, and the pages of sites known to want a
+ * captcha (their file links look different and are downloaded normally) */
+var PAGE_RULES=[
+  {host:/(^|\.)(vik1ngf1le|vikingfile)\.[a-z]+$/i, path:/^\/f\//},   /* ViKiNG FiLE */
+  {host:/(^|\.)akirabox\.[a-z]+$/i, path:/^\/[A-Za-z0-9]+\/file\/?$/}, /* AkiraBox */
+  {host:/^(www\.)?gofile\.io$/i, path:/^\/d\//}                       /* Gofile */
+];
+function isPage(url,flag){
+  if(looksLikeFile(url))return false;
+  if(flag)return true;
+  var h=host(url).replace(/:\d+$/,""), path=String(url).replace(/^[a-z]+:\/\/[^\/]*/i,"").split(/[?#]/)[0];
+  return PAGE_RULES.some(function(r){return r.host.test(h)&&r.path.test(path)});
+}
+/* the buttons for a History / Recent Links row */
+function linkBtns(h,k){
+  if(isPage(h.url,h.page))
+    return '<button class="btn primary" data-act="use" data-page="1" data-key="'+k+'u" data-url="'+esc(h.url)+'">Use Link</button>';
+  return '<button class="btn" data-act="use" data-key="'+k+'u" data-url="'+esc(h.url)+'">Edit</button>'+
+    '<button class="btn primary" data-act="get" data-key="'+k+'g" data-url="'+esc(h.url)+'">Download</button>';
+}
+
+/* ---------- nav ---------- */
+function show(t){
+  tab=t;
+  document.querySelectorAll(".nav-item").forEach(function(x){x.classList.toggle("active",x.dataset.p===t)});
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("show",p.id==="p-"+t)});
+  if(history.replaceState)history.replaceState(null,"","#"+t);
+  if(t==="download"){loadHistory();loadSettings()}
+  if(t==="current")loadState();
+  if(t==="history")loadHistory();
+  if(t==="settings")loadSettings();
+}
+document.querySelectorAll(".nav-item").forEach(function(b){b.onclick=function(){show(b.dataset.p)}});
+function tick(){$("clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
+setInterval(tick,10000);tick();
+
+/* ---------- Download ---------- */
+function startDownload(){
+  var url=$("url").value.trim(), name=$("name").value.trim();
+  if(!url){toast("Enter a link first",true);$("url").focus();return}
+  $("go").disabled=true;
+  post("/api/add",{url:url,name:name}).then(function(j){
+    $("go").disabled=false;
+    if(j.ok){$("url").value="";$("name").value="";loadState().then(function(){show("current")})}
+  });
+}
+$("go").onclick=startDownload;
+/* On the console there are two kinds of window. The real browser (where
+ * pskSnag sends you back after catching a link) can go to the link itself, and
+ * asking the system to open the browser from there gives a blank page. The
+ * window the home screen icon opens can't leave pskSnag, so there the system
+ * has to open the browser. The page can't tell which it's in, so it tries
+ * going there itself and asks the system if it hasn't left after 2 s.
+ * From a phone or computer the system always opens the console's browser.
+ * Either way pskSnag watches for the download link. */
+var ON_CONSOLE=/PlayStation/i.test(navigator.userAgent), leaving=false;
+window.addEventListener("beforeunload",function(){leaving=true});
+window.addEventListener("pagehide",function(){leaving=true});
+function openInBrowser(){
+  var url=$("url").value.trim().split(/\s+/)[0]||"";
+  if(!url){toast("Enter a link first",true);$("url").focus();return}
+  if(!/^https?:\/\//i.test(url))url="https://"+url;
+  /* the browser can't show or save a file, so a file link is downloaded */
+  if(looksLikeFile(url)){
+    $("url").value=url;
+    toast("That link is the file itself, so pskSnag is downloading it");
+    startDownload();
+    return;
+  }
+  $("open").disabled=true;
+  toast("Getting ready to watch the browser…");
+  if(!ON_CONSOLE){
+    post("/api/open",{url:url},true).then(function(j){
+      $("open").disabled=false;
+      if(j.ok){toast(j.msg);loadHistory();loadState()}
+    });
+    return;
+  }
+  post("/api/open",{url:url,launch:0},true).then(function(j){
+    if(!j.ok){$("open").disabled=false;return}
+    leaving=false;
+    try{location.href=url}catch(e){}
+    setTimeout(function(){
+      if(leaving)return;
+      /* still here: this window can't leave pskSnag */
+      post("/api/open",{url:url,watch:0},true).then(function(k){
+        $("open").disabled=false;
+        if(k.ok){toast("Opened in the console's browser. pskSnag is watching for the download link.");loadHistory();loadState()}
+      });
+    },2000);
+  });
+}
+$("open").onclick=openInBrowser;
+$("url").onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();startDownload()}};
+$("name").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();startDownload()}};
+
+function renderRecent(){
+  var list=H.slice(0,5);
+  setHtml("recent",list.length?list.map(function(h,i){
+    return '<div class="item"><div class="t"><div class="n">'+esc(fileOf(h.url))+'</div><div class="d">'+esc(h.url)+'</div><div class="d">'+esc(ago(h.time))+
+      (h.times>1?' · used '+h.times+' times':'')+'</div></div><div class="btns">'+
+      linkBtns(h,"r"+i)+'</div></div>';
+  }).join(""):'<div class="empty">Links you download show up here.</div>');
+}
+
+/* ---------- Current Download ---------- */
+function stateTag(s){return {done:'<span class="tag done">Saved</span>',failed:'<span class="tag failed">Failed</span>',
+  stopped:'<span class="tag warn">Stopped</span>',skipped:'<span class="tag warn">Skipped</span>',
+  deleted:'<span class="tag">File deleted</span>',missing:'<span class="tag">File gone</span>'}[s]||""}
+
+function renderCurrent(){
+  var c=ST.current, html;
+  if(c){
+    var known=c.total>0, pct=known?Math.min(100,c.done/c.total*100):0;
+    var left=known&&c.speed>0?fmtDur((c.total-c.done)/c.speed):"—";
+    var paused=c.state==="paused";
+    var status=paused?"Paused":c.pausing?"Pausing":c.stopping?"Stopping":c.msg||"Downloading";
+    html='<div class="cur"><div class="name">'+esc(c.name)+'</div><div class="url">'+esc(c.url)+'</div>'+
+      '<div class="big"><span class="pct">'+(known?pct.toFixed(pct<10?1:0)+"%":fmtSize(c.done))+'</span>'+
+      '<span class="value">'+(known?fmtSize(c.done)+" of "+fmtSize(c.total):"Size not known")+'</span></div>'+
+      '<div class="bar'+(known||paused?'':' unknown')+'"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="stats"><div class="stat"><div class="k">Speed</div><div class="v">'+(paused?"—":fmtSize(c.speed)+"/s")+'</div></div>'+
+      '<div class="stat"><div class="k">Time Left</div><div class="v">'+(paused?"—":left)+'</div></div>'+
+      '<div class="stat"><div class="k">Running For</div><div class="v">'+(c.started?fmtDur(ST.now-c.started):"—")+'</div></div></div>'+
+      '<div class="msg">'+esc(status)+(c.path?' · saving to '+esc(c.path):'')+'</div>'+
+      (!c.resumable&&c.done>0?'<div class="msg">This server can\'t resume, so pausing starts the file over.</div>':'')+
+      '<div class="btns">'+
+        (paused||c.pausing?'<button class="btn primary" data-act="resume" data-id="'+c.id+'" data-key="cres">Resume</button>'
+                          :'<button class="btn" data-act="pause" data-id="'+c.id+'" data-key="cpau">Pause</button>')+
+        '<button class="btn danger" data-act="stop" data-id="'+c.id+'" data-key="cstop">Stop</button></div></div>';
+  }else if(ST.last){
+    var l=ST.last, ok=l.state==="done";
+    html='<div class="cur"><div class="name">'+esc(l.name)+stateTag(l.state)+'</div><div class="url">'+esc(l.url)+'</div>'+
+      '<div class="msg '+(ok?'good':l.state==="failed"?'bad':'')+'">'+esc(ok?"Saved to "+l.path+" ("+fmtSize(l.done)+")":l.msg)+'</div>'+
+      '<div class="btns">'+(ok?'':'<button class="btn primary" data-act="get" data-url="'+esc(l.url)+'" data-key="cagain">Try Again</button>')+
+      '<button class="btn" data-goto="download" data-key="cnew">Download Another</button>'+
+      '<button class="btn danger" data-act="dismiss" data-id="0" data-key="cdis">Remove</button></div></div>'+
+      '<div class="note">Nothing is downloading right now. That was the last one.</div>';
+  }else{
+    html='<div class="empty">Nothing is downloading. <button class="btn" data-goto="download" data-key="cnew">Download a File</button></div>';
+  }
+  setHtml("cur",html);
+  $("qTitle").textContent=ST.queue.length?"Up Next ("+ST.queue.length+")":"Up Next";
+  setHtml("queue",ST.queue.length?ST.queue.map(function(q,i){
+    return '<div class="item"><div class="t"><div class="n">'+(i+1)+'. '+esc(q.name)+'</div><div class="d">'+esc(host(q.url))+' · added '+esc(ago(q.added,ST.now))+
+      (q.path?' · half done, carries on from where it stopped':'')+'</div></div><div class="btns">'+
+      (i?'<button class="btn" data-act="top" data-id="'+q.id+'" data-key="qt'+q.id+'">Go Next</button>':'')+
+      '<button class="btn danger" data-act="remove" data-id="'+q.id+'" data-key="qr'+q.id+'">Remove</button></div></div>';
+  }).join(""):'<div class="empty">Nothing is waiting. Links added while something downloads wait here.</div>');
+  var n=(ST.current?1:0)+ST.queue.length;
+  $("b-cur").textContent=n?(ST.current&&ST.current.total>0&&!ST.queue.length?Math.floor(ST.current.done/ST.current.total*100)+"%":n):"";
+  document.title=(ST.current&&ST.current.total>0?Math.floor(ST.current.done/ST.current.total*100)+"% · ":"")+"pskSnag v@VERSION@";
+}
+function loadState(){
+  return getJSON("/api/state").then(function(j){
+    var wasBusy=!!ST.current, wasWatching=!!(ST.grab&&ST.grab.active); ST=j; renderCurrent(); renderGrab();
+    if(wasWatching&&j.grab&&!j.grab.active&&j.grab.found&&j.current&&tab==="download")show("current");
+    if(wasBusy&&!j.current){if(tab==="history"||tab==="download")loadHistory()}
+  }).catch(function(){});
+}
+/* refresh: every second while watching, otherwise now and then for the badge */
+(function poll(){loadState().then(function(){setTimeout(poll,tab==="current"?1000:(ST.current||(ST.grab&&ST.grab.active))?2000:5000)})})();
+
+/* ---------- the link watch (Open in Browser) ---------- */
+function renderGrab(){
+  var g=ST.grab,html="";
+  if(g&&(g.active||(ST.now-g.started)<15*60)){
+    var ok=!!g.found&&/Downloading/.test(g.status);
+    html='<div class="item"><div class="t"><div class="n">'+(g.active?'Watching the browser for the download link':ok?'Got the download link':'Link watch ended')+'</div>'+
+      '<div class="d">'+esc(g.status)+'</div>'+
+      '<div class="d">'+esc(host(g.page))+(g.active?' · '+esc(fmtDur(g.left))+' left':'')+(g.found?' · '+esc(fileOf(g.found)):'')+'</div></div><div class="btns">'+
+      (g.active?'<button class="btn danger" data-act="gstop" data-key="gstop">Stop Watching</button>':
+       ok?'<button class="btn primary" data-goto="current" data-key="gcur">See Download</button>':'')+
+      '</div></div>';
+  }
+  setHtml("grab",html);
+}
+
+/* ---------- History ---------- */
+/* One row per link, with the downloads it led to underneath: its own, or
+ * the files caught from it when it was a page opened in the browser
+ * ("from"). Downloads whose link was removed from the list (or not kept)
+ * still get a row. */
+function histRows(){
+  var rows=[], byUrl={};
+  H.forEach(function(h){var r={h:h,res:[],time:h.time};rows.push(r);byUrl[h.url]=r});
+  D.forEach(function(d){
+    var key=d.from||d.url, r=byUrl[key];
+    if(!r){r={h:{url:key,time:d.finished,times:1,page:!!d.from},res:[],time:d.finished};rows.push(r);byUrl[key]=r}
+    r.res.push(d);if(d.finished>r.time)r.time=d.finished;
+  });
+  rows.sort(function(a,b){return b.time-a.time});
+  return rows;
+}
+function resStatus(d){return d.status==="done"&&!d.exists?"missing":d.status}
+function resLine(d,many){
+  var st=resStatus(d), ok=st==="done", info=[];
+  if(ok||st==="missing"){info.push(fmtSize(d.size));if(d.secs>1&&d.size>0)info.push(fmtDur(d.secs)+" at "+fmtSize(d.size/d.secs)+"/s")}
+  info.push(ago(d.finished,D.now));
+  return '<div class="res"><div class="t2">'+stateTag(st)+' <b>'+esc(d.name)+'</b> · '+esc(info.join(" · "))+
+    (ok?'<br>'+esc(d.path):'')+(d.error&&st==="failed"?'<br><span style="color:var(--bad)">'+esc(d.error)+'</span>':'')+'</div>'+
+    (ok?'<button class="btn danger" data-act="ddel" data-id="'+d.id+'" data-key="dd'+d.id+'">Delete File</button>':'')+
+    (many?'<button class="btn" data-act="drm" data-id="'+d.id+'" data-key="dr'+d.id+'">Remove</button>':'')+'</div>';
+}
+function renderHistory(){
+  var rows=histRows().filter(function(r){
+    if(hFilter==="all")return true;
+    if(hFilter==="done")return r.res.some(function(d){return d.status==="done"});
+    var last=r.res[0];return !!last&&last.status!=="done"&&last.status!=="deleted";
+  });
+  setHtml("hist",(!H.keep?'<div class="note" style="margin:0 22px 16px">Remembering links is off in Settings, so new links aren\'t added here.</div>':'')+
+    (rows.length?rows.map(function(r,i){
+      var h=r.h, last=r.res[0], k="h"+i;
+      var title=r.res.length===1&&!isPage(h.url,h.page)?r.res[0].name:fileOf(h.url);
+      var sub=[ago(r.time,D.now)];
+      if(h.times>1)sub.push("used "+h.times+" times");
+      if(r.res.length>1)sub.push(r.res.length+" downloads");
+      var btns;
+      if(isPage(h.url,h.page))btns=linkBtns(h,k);
+      else{var again=last?(resStatus(last)==="done"?"Download Again":"Try Again"):"Download";
+        btns='<button class="btn" data-act="use" data-key="'+k+'u" data-url="'+esc(h.url)+'">Edit</button>'+
+          '<button class="btn'+(last&&resStatus(last)==="done"?'':' primary')+'" data-act="get" data-key="'+k+'g" data-url="'+esc(h.url)+'">'+again+'</button>'}
+      return '<div class="item"><div class="t"><div class="n">'+esc(title)+'</div><div class="d">'+esc(h.url)+'</div><div class="d">'+esc(sub.join(" · "))+'</div>'+
+        r.res.slice(0,6).map(function(d){return resLine(d,r.res.length>1)}).join("")+
+        (r.res.length>6?'<div class="d">and '+(r.res.length-6)+' older</div>':'')+
+        '</div><div class="btns">'+btns+
+        '<button class="btn danger" data-act="hrm" data-url="'+esc(h.url)+'" data-key="hr'+i+'">Remove</button></div></div>';
+    }).join(""):'<div class="empty">'+(H.length||D.length?"Nothing here with this filter.":"No links yet.")+'</div>'));
+}
+function loadHistory(){
+  return Promise.all([getJSON("/api/history"),getJSON("/api/downloads")]).then(function(v){
+    H=v[0].items||[];H.keep=v[0].keep_links;D=v[1].items||[];D.now=v[1].now||v[0].now;
+    renderRecent();renderHistory();
+  }).catch(function(){});
+}
+$("hFilter").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;hFilter=b.dataset.f;
+  this.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("sel",c===b)});renderHistory()};
+$("hClear").onclick=function(){if(armed(this,"Clear all?"))post("/api/history",{action:"clear"}).then(loadHistory)};
+
+/* ---------- buttons in the lists ---------- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act],[data-goto]");if(!b)return;
+  if(b.dataset.goto){show(b.dataset.goto);if(b.dataset.goto==="download")$("url").focus();return}
+  var a=b.dataset.act, id=b.dataset.id, url=b.dataset.url;
+  if(a==="get")post("/api/add",{url:url}).then(function(j){if(j.ok){loadState();show("current")}});
+  else if(a==="use"){show("download");$("url").value=url;$("name").value="";
+    if(b.dataset.page){$("open").focus();toast("Press Open in Browser and solve the check there")}else $("url").focus()}
+  else if(a==="gstop")post("/api/grab/stop",{},true).then(loadState);
+  else if(a==="hrm")post("/api/history",{action:"remove",url:url},true).then(loadHistory);
+  else if(a==="drm")post("/api/downloads",{action:"remove",id:id},true).then(loadHistory);
+  else if(a==="ddel"){if(armed(b,"Delete?"))post("/api/downloads",{action:"delete",id:id}).then(loadHistory)}
+  else if(a==="stop"){if(armed(b,"Stop?"))post("/api/job",{id:id,action:"stop"}).then(loadState)}
+  else if(a==="remove"){if(armed(b,"Remove?"))post("/api/job",{id:id,action:"remove"},true).then(loadState)}
+  else if(a==="dismiss")post("/api/job",{id:0,action:"dismiss"},true).then(loadState);
+  else if(a==="pause"||a==="resume"||a==="top")post("/api/job",{id:id,action:a},true).then(loadState);
+});
+
+/* ---------- Settings ---------- */
+function loadSettings(){
+  return getJSON("/api/settings").then(function(s){
+    SET=s;
+    var opts=s.presets.map(function(p){return '<option value="'+esc(p.path)+'">'+esc(p.label)+' — '+esc(p.path)+'</option>'});
+    var known=s.presets.some(function(p){return p.path===s.save_dir});
+    if(!known)opts.push('<option value="'+esc(s.save_dir)+'">'+esc(s.save_dir)+'</option>');
+    opts.push('<option value="">Another folder…</option>');
+    if(document.activeElement!==$("sPreset")){$("sPreset").innerHTML=opts.join("");$("sPreset").value=s.save_dir}
+    $("sFree").textContent=s.free>=0?fmtSize(s.free)+" free there":"";
+    $("sExists").value=String(s.if_exists);
+    var r=$("sRetries");if(![].some.call(r.options,function(o){return o.value==String(s.retries)}))r.add(new Option(s.retries));r.value=String(s.retries);
+    $("sNotify").checked=s.notify;$("sKeep").checked=s.keep_links;$("sIcon").checked=s.home_icon;
+    $("sIconState").textContent="Opens pskSnag in the console's browser."+(s.icon_state?" "+s.icon_state+".":"");
+    $("sAbout").textContent="Port "+s.port+" · open http://"+(location.hostname==="127.0.0.1"?"<PS5 address>":location.hostname)+":"+s.port+" on a phone or PC · pskSnag's own files are in "+s.data_dir;
+    $("saveTo").innerHTML='Files are saved to <b>'+esc(s.save_dir)+'</b>'+(s.free>=0?' ('+esc(fmtSize(s.free))+' free)':'')+'. <a href="#settings" data-goto="settings">Change</a>';
+  }).catch(function(){});
+}
+function saveSetting(k,v){var p={};p[k]=v;return post("/api/settings",p).then(loadSettings)}
+$("sPreset").onchange=function(){
+  if(this.value){$("sCustomRow").hidden=true;saveSetting("save_dir",this.value)}
+  else{$("sCustomRow").hidden=false;$("sDir").value=SET?SET.save_dir:"";$("sDir").focus()}
+};
+$("sDirSave").onclick=function(){var v=$("sDir").value.trim();if(!v)return;
+  post("/api/settings",{save_dir:v}).then(function(j){if(j.ok)$("sCustomRow").hidden=true;loadSettings()})};
+$("sDir").onkeydown=function(e){if(e.key==="Enter")$("sDirSave").click()};
+$("sExists").onchange=function(){saveSetting("if_exists",this.value)};
+$("sRetries").onchange=function(){saveSetting("retries",this.value)};
+$("sNotify").onchange=function(){saveSetting("notify",this.checked?1:0)};
+$("sKeep").onchange=function(){saveSetting("keep_links",this.checked?1:0)};
+$("sIcon").onchange=function(){saveSetting("home_icon",this.checked?1:0)};
+$("sQuit").onclick=function(){if(armed(this,"Stop pskSnag?"))post("/api/quit",{})};
+
+/* ---------- controller: on the PS5 (or with ?tv=1) the D-pad moves between
+   buttons, rows and fields; X (Enter) uses them ---------- */
+var TV=/PlayStation/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search);
+if(TV)document.documentElement.classList.add("tv");
+function tvFocusables(){
+  return [].filter.call(document.querySelectorAll('button,a[href],input,select,textarea'),function(e){
+    if(e.disabled||e.closest("[hidden]"))return false;
+    var r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;
+    return getComputedStyle(e).visibility!=="hidden"&&e.offsetParent!==null;
+  });
+}
+function tvRect(e){return e.type==="checkbox"&&e.parentNode.classList.contains("switch")?e.parentNode.getBoundingClientRect():e.getBoundingClientRect()}
+function tvMove(dx,dy){
+  var cur=document.activeElement, list=tvFocusables();
+  if(!cur||cur===document.body||list.indexOf(cur)<0){
+    var start=document.querySelector(".nav-item.active")||list[0];
+    if(start)start.focus();return true;
+  }
+  if(dx>0&&cur.classList.contains("nav-item")){
+    var panel=document.querySelector(".panel.show"), first=list.filter(function(e){return panel&&panel.contains(e)})[0];
+    if(first){first.focus({preventScroll:true});window.scrollTo(0,0);return true}
+  }
+  if(dy){
+    var area=cur.closest("nav")||cur.closest("section");
+    var same=area?list.filter(function(e){return area.contains(e)}):list;
+    if(same.length>1)list=same;
+  }
+  var a=tvRect(cur), ax=a.left+a.width/2, ay=a.top+a.height/2, best=null, bestScore=1e9;
+  list.forEach(function(e){
+    if(e===cur)return;
+    var r=tvRect(e), x=r.left+r.width/2, y=r.top+r.height/2;
+    var along=dx?(x-ax)*dx:(y-ay)*dy;
+    if(along<=4)return;
+    var side=dx?Math.max(0,Math.max(r.top,a.top)-Math.min(r.bottom,a.bottom)):Math.max(0,Math.max(r.left,a.left)-Math.min(r.right,a.right));
+    var off=dx?Math.abs(y-ay):Math.abs(x-ax);
+    var score=dy?along+side*0.5+off*0.1:along+side*3+off*0.3;
+    if(score<bestScore){bestScore=score;best=e}
+  });
+  if(best){best.focus({preventScroll:true});(best.type==="checkbox"?best.parentNode:best).scrollIntoView({block:"nearest",inline:"nearest"});return true}
+  return false;
+}
+document.addEventListener("keydown",function(e){
+  if(!TV)return;
+  var k=e.key, a=document.activeElement;
+  if(k==="Enter"&&a&&a.type==="checkbox"){e.preventDefault();a.click();return}
+  var d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];
+  if(!d)return;
+  /* left/right move the cursor inside a text field */
+  if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=="checkbox"&&d[0])return;
+  if(tvMove(d[0],d[1]))e.preventDefault();
+  else if(d[1]){window.scrollBy(0,d[1]*240);e.preventDefault()}
+});
+
+loadSettings();loadHistory();
+function fromHash(){var t=location.hash.slice(1);if(t==="downloads")t="history";if(document.querySelector('.nav-item[data-p="'+t+'"]'))show(t)}
+fromHash();window.addEventListener("hashchange",fromHash);
+</script>
+</body>
+</html>
