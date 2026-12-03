@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - HTTP(S) client */
+ * pkgSnag - HTTP(S) client */
 #pragma once
 #include <stddef.h>
 #include <sys/types.h>

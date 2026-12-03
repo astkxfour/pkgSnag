@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - the home screen icon.
+ * pkgSnag - the home screen icon.
  *
  * A small "app" folder whose param.json has applicationCategoryType 65536
  * and a deeplinkUri: starting it from the home screen opens the console's
- * browser at pskSnag's page. The system's app installer library is loaded only
- * when it's needed (not linked), so a firmware without it can't stop pskSnag
+ * browser at pkgSnag's page. The system's app installer library is loaded only
+ * when it's needed (not linked), so a firmware without it can't stop pkgSnag
  * from starting; the icon is just left out then.
  */
 #include <errno.h>
@@ -83,7 +83,7 @@ static int ai_install(const char *t, const char *d) {
 }
 static int ai_uninstall(const char *t) { return g_ai.uninstall ? g_ai.uninstall(t) : -1; }
 #else
-/* stand-ins for trying pskSnag on a Mac/PC */
+/* stand-ins for trying pkgSnag on a Mac/PC */
 static int appinst_load(char *why, size_t whysz) {
   (void)why;
   (void)whysz;
@@ -121,7 +121,7 @@ int home_icon_install(char *msg, size_t msgsz, int force) {
                    "  \"deeplinkUri\": \"http://127.0.0.1:%d/\",\n"
                    "  \"localizedParameters\": {\n"
                    "    \"defaultLanguage\": \"en-US\",\n"
-                   "    \"en-US\": { \"titleName\": \"pskSnag\" }\n"
+                   "    \"en-US\": { \"titleName\": \"pkgSnag\" }\n"
                    "  }\n"
                    "}\n",
                    SERVER_PORT);
@@ -182,14 +182,14 @@ static void *icon_thread(void *arg) {
   sleep(8); /* let the console settle after the payload loads */
   pthread_mutex_lock(&g_lock);
   if (g_set.icon_trying) {
-    /* the last try never came back: it stopped pskSnag */
+    /* the last try never came back: it stopped pkgSnag */
     g_set.icon_trying = 0;
     g_set.home_icon = 0;
     save_settings();
     snprintf(g_icon_state, sizeof(g_icon_state),
-             "Turned off: adding the icon stopped pskSnag on this console");
+             "Turned off: adding the icon stopped pkgSnag on this console");
     pthread_mutex_unlock(&g_lock);
-    notify("pskSnag: the home screen icon couldn't be added on this console, so it was turned off");
+    notify("pkgSnag: the home screen icon couldn't be added on this console, so it was turned off");
     return NULL;
   }
   if (!g_set.home_icon) {
@@ -201,9 +201,9 @@ static void *icon_thread(void *arg) {
   snprintf(g_icon_state, sizeof(g_icon_state), "%s", msg);
   pthread_mutex_unlock(&g_lock);
   if (!ok)
-    notify("pskSnag: %s", msg);
+    notify("pkgSnag: %s", msg);
   else if (!was)
-    notify("pskSnag: added to the home screen");
+    notify("pkgSnag: added to the home screen");
   return NULL;
 }
 

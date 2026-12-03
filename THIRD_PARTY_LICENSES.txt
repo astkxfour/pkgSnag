@@ -1,4 +1,4 @@
-pskSnag includes the following third-party software.
+pkgSnag includes the following third-party software.
 
 mbedTLS 3.6.2 - https://github.com/Mbed-TLS/mbedtls
 Used under the Apache License 2.0

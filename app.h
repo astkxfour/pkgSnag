@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - things every part of the app shares */
+ * pkgSnag - things every part of the app shares */
 #pragma once
 #include <pthread.h>
 #include <stddef.h>
@@ -11,7 +11,7 @@
 #ifndef SERVER_PORT
 #define SERVER_PORT 8892
 #endif
-/* pskSnag's own files: settings, the lists, the waiting downloads */
+/* pkgSnag's own files: settings, the lists, the waiting downloads */
 #ifndef DATA_DIR
 #define DATA_DIR "/data/snag"
 #endif
@@ -19,7 +19,7 @@
 #ifndef DEFAULT_SAVE_DIR
 #define DEFAULT_SAVE_DIR "/data/snag/downloads"
 #endif
-/* the console's file system as pskSnag sees it ("" on the PS5) */
+/* the console's file system as pkgSnag sees it ("" on the PS5) */
 #ifndef FS_ROOT
 #define FS_ROOT ""
 #endif

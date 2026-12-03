@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - catches a download link the console's browser was given */
+ * pkgSnag - catches a download link the console's browser was given */
 #pragma once
 #include "cJSON.h"
 

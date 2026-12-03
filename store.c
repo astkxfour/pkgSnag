@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - settings and the two lists that make up History:
+ * pkgSnag - settings and the two lists that make up History:
  *   the links that were entered (links.json)
  *   every download that ended, and how (downloads.json); one caught from a
  *   page (Open in Browser) notes that page in "from"
@@ -228,7 +228,7 @@ void downloads_clear(void) {
   save_json(DOWNLOADS_FILE, g_downloads);
 }
 
-/* Only a file pskSnag saved and still lists can be deleted this way. */
+/* Only a file pkgSnag saved and still lists can be deleted this way. */
 int downloads_delete_file(int id, char *msg, size_t msgsz) {
   int i = find_download(id);
   cJSON *e = i < 0 ? NULL : cJSON_GetArrayItem(g_downloads, i);

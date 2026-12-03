@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - the download queue.
+ * pkgSnag - the download queue.
  *
  * Links wait in a queue and one worker thread fetches them in turn. A file
  * is written to "<name>.part" and renamed when it is complete. A dropped
  * connection is tried again (from where it stopped, when the server allows
  * that), and so is a pause. The queue is kept on disk, so downloads that
- * were waiting or half done carry on after pskSnag is started again.
+ * were waiting or half done carry on after pkgSnag is started again.
  */
 #include "dl.h"
 
@@ -273,10 +273,10 @@ static void fmt_size(long long b, char *out, size_t outsz) {
 
 /* 1fichier's link (1fichier.com/?abc123) is a page. For a free download it
  * counts down (60 s), then its button posts a form, and the answer holds
- * the file's link (https://a-7.1fichier.com/c123...). pskSnag does the same:
+ * the file's link (https://a-7.1fichier.com/c123...). pkgSnag does the same:
  * it waits the time the page asks for, posts the form, and takes the link.
  * Between free downloads 1fichier may ask for a wait of some minutes;
- * pskSnag waits that out too. */
+ * pkgSnag waits that out too. */
 static int is_1fichier_page(const char *url) {
   url_t u;
   char e[8];
@@ -395,7 +395,7 @@ static int get_1fichier_link(job_t *j, http_resp_t *r, char *err, size_t errsz) 
       return gone ? -2 : -1;
     }
     if (form && strcasestr(form, "name=\"pass\"")) {
-      snprintf(err, errsz, "The 1fichier file has a password, which pskSnag can't enter");
+      snprintf(err, errsz, "The 1fichier file has a password, which pkgSnag can't enter");
       free(page);
       return -2;
     }
@@ -530,7 +530,7 @@ static int run_job(job_t *j, http_resp_t *r, char *buf) {
                  " - the link is wrong or the file was removed");
       else if (s == 401 || s == 403)
         snprintf(err + strlen(err), sizeof(err) - strlen(err),
-                 " - the site won't give this file to pskSnag");
+                 " - the site won't give this file to pkgSnag");
       if (s >= 500 || s == 408 || s == 429) goto retry;
       set_msg(j, "%s", err);
       return J_FAILED;
@@ -758,7 +758,7 @@ static void *worker(void *arg) {
   http_resp_t *r = malloc(sizeof(*r));
   char *buf = malloc(BUF_SIZE);
   if (!r || !buf) {
-    notify("pskSnag: not enough memory to download");
+    notify("pkgSnag: not enough memory to download");
     return NULL;
   }
   pthread_mutex_lock(&g_lock);
@@ -788,9 +788,9 @@ static void *worker(void *arg) {
     int tell = g_set.notify;
     char note[1400] = "";
     if (st == J_DONE)
-      snprintf(note, sizeof(note), "pskSnag: downloaded %s", name);
+      snprintf(note, sizeof(note), "pkgSnag: downloaded %s", name);
     else if (st == J_FAILED)
-      snprintf(note, sizeof(note), "pskSnag: %s failed\n%s", name, j->msg);
+      snprintf(note, sizeof(note), "pkgSnag: %s failed\n%s", name, j->msg);
     g_last = *j;
     g_have_last = 1;
     j->used = 0;
@@ -843,7 +843,7 @@ void dl_init(void) {
     }
   cJSON_Delete(arr);
   pthread_mutex_unlock(&g_lock);
-  if (n) notify("pskSnag: carrying on with %d download%s", n, n == 1 ? "" : "s");
+  if (n) notify("pkgSnag: carrying on with %d download%s", n, n == 1 ? "" : "s");
 
   pthread_t th;
   pthread_attr_t at;
@@ -935,7 +935,7 @@ int dl_control(int id, const char *action, char *msg, size_t msgsz) {
       pthread_cond_broadcast(&g_cv);
       snprintf(msg, msgsz, "Stopped");
     } else {
-      /* waiting: it may have a half file from before pskSnag was restarted */
+      /* waiting: it may have a half file from before pkgSnag was restarted */
       if (j->path[0]) {
         char part[1100];
         snprintf(part, sizeof(part), "%s.part", j->path);

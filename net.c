@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - HTTP(S) client (based on Payload Watcher's) */
+ * pkgSnag - HTTP(S) client (based on Payload Watcher's) */
 #include "net.h"
 
 #include <errno.h>
@@ -30,7 +30,7 @@
 /* some file hosts turn away programs, so this looks like a browser */
 #define USER_AGENT \
   "Mozilla/5.0 (PlayStation; PlayStation 5/1.00) AppleWebKit/605.1.15 " \
-  "(KHTML, like Gecko) pskSnag/" APP_VERSION
+  "(KHTML, like Gecko) pkgSnag/" APP_VERSION
 
 /* ------------------------------------------------------------------ */
 /* Plain I/O                                                           */

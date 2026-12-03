@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - small helpers */
+ * pkgSnag - small helpers */
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>

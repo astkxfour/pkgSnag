@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - settings and the History / Download History lists.
+ * pkgSnag - settings and the History / Download History lists.
  * Everything here except store_init expects the caller to hold g_lock. */
 #pragma once
 #include <stddef.h>

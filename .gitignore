@@ -1,7 +1,7 @@
 # build output
 build/
-/pskSnag.elf
-/pskSnag_host
+/pkgSnag.elf
+/pkgSnag_host
 /snag.elf
 /snag_host
 # releases go on GitHub's Releases page

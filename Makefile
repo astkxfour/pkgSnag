@@ -1,9 +1,9 @@
 PS5_HOST ?= ps5
 PS5_PORT ?= 9021
 
-ELF := pskSnag.elf
+ELF := pkgSnag.elf
 # The version lives in the VERSION file. It is shown on the page, in the
-# notification when pskSnag starts, and in the release file's name.
+# notification when pkgSnag starts, and in the release file's name.
 VERSION := $(shell cat VERSION)
 
 # "make host" builds a native test binary and doesn't need the SDK
@@ -76,11 +76,11 @@ $(ELF): $(APP_SRCS) $(APP_HDRS) $(GEN) VERSION $(PS5_MBED_OBJS) build/ps5/cJSON.
 	$(CC) $(APP_CFLAGS) -DPS5 -o $@ $(APP_SRCS) build/ps5/cJSON.o $(PS5_MBED_OBJS) \
 		-lSceSystemService -lSceUserService -lkernel -lpthread
 
-# A copy named with the version, for handing out: dist/pskSnag-1.0.0.elf
+# A copy named with the version, for handing out: dist/pkgSnag-1.0.0.elf
 dist: $(ELF)
 	@mkdir -p dist
-	cp $(ELF) dist/pskSnag-$(VERSION).elf
-	@echo "dist/pskSnag-$(VERSION).elf"
+	cp $(ELF) dist/pkgSnag-$(VERSION).elf
+	@echo "dist/pkgSnag-$(VERSION).elf"
 
 # Native build for trying it on a Mac/PC. Everything goes under ./test-data
 # (run it from the folder that should hold that).
@@ -89,10 +89,10 @@ host: $(APP_SRCS) $(APP_HDRS) $(GEN) VERSION $(HOST_MBED_OBJS) build/host/cJSON.
 		-DDATA_DIR='"./test-data/data/snag"' \
 		-DDEFAULT_SAVE_DIR='"./test-data/data/snag/downloads"' \
 		-DAPPS_DIR='"./test-data/user/app"' \
-		-o pskSnag_host $(APP_SRCS) build/host/cJSON.o $(HOST_MBED_OBJS) -lpthread
+		-o pkgSnag_host $(APP_SRCS) build/host/cJSON.o $(HOST_MBED_OBJS) -lpthread
 
 clean:
-	rm -rf build $(ELF) pskSnag_host
+	rm -rf build $(ELF) pkgSnag_host
 
 # Send the payload to the PS5's ELF loader
 test: $(ELF)

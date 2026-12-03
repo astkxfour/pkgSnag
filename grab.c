@@ -1,22 +1,22 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - catches a download link that the console's browser was given.
+ * pkgSnag - catches a download link that the console's browser was given.
  *
  * Some file sites only hand out the real link after a person solves a
  * captcha in a browser: the page sends the captcha's answer to the site and
  * gets the link back as JSON: {"link":"https:\/\/..."} (ViKiNG FiLE) or
  * {"ok":true,"url":"https://..."} (AkiraBox). The PS5's browser can't save files, so
- * after "Open in Browser" pskSnag watches the browser's memory (read only) for
+ * after "Open in Browser" pkgSnag watches the browser's memory (read only) for
  * that reply, and downloads the link itself once the captcha is solved.
  *
  * Gofile needs no captcha: its page gets the links as soon as it loads
  * ({"link":"https://store-....gofile.io/download/web/..."}), but its file
  * servers only give the file to a request carrying the visitor's
- * accountToken cookie. So for a Gofile link pskSnag also looks for that token
+ * accountToken cookie. So for a Gofile link pkgSnag also looks for that token
  * in the browser's memory, tries each one it finds on the file, and sends
  * the one that works with the download. Every file of a Gofile folder is
  * taken.
  *
- * Once it has the link, the browser is sent back to pskSnag's Current Download
+ * Once it has the link, the browser is sent back to pkgSnag's Current Download
  * page.
  *
  * The site may hand out the same link again for the same file, so a link
@@ -525,16 +525,16 @@ static void watch(unsigned gen) {
   G.ready = 1;
   pthread_mutex_unlock(&g_lock);
   if (mb < 0) {
-    set_status("pskSnag can't look into the browser on this console. "
+    set_status("pkgSnag can't look into the browser on this console. "
                "Copy the download link on a phone instead.");
-    notify("pskSnag can't watch the browser for the link");
+    notify("pkgSnag can't watch the browser for the link");
     pthread_mutex_lock(&g_lock);
     G.active = 0;
     pthread_mutex_unlock(&g_lock);
     return;
   }
   set_status("Waiting for the download link. Solve the check in the browser; "
-             "pskSnag starts the download by itself.");
+             "pkgSnag starts the download by itself.");
 
   while (!QUIT() && time(NULL) - G.started < WATCH_SECS) {
     t0 = now_s();
@@ -606,13 +606,13 @@ static void watch(unsigned gen) {
       else
         snprintf(G.status, sizeof(G.status), "Got the download link. Downloading.");
       if (added > 1)
-        notify("pskSnag got %d download links and is downloading them", added);
+        notify("pkgSnag got %d download links and is downloading them", added);
       else
-        notify("pskSnag got the download link and is downloading it");
+        notify("pkgSnag got the download link and is downloading it");
       back = 1;
     } else {
       snprintf(G.status, sizeof(G.status), "Got a link, but: %s", err);
-      notify("pskSnag: %s", err);
+      notify("pkgSnag: %s", err);
     }
   } else if (G.stop) {
     snprintf(G.status, sizeof(G.status), "Stopped watching");
@@ -625,8 +625,8 @@ static void watch(unsigned gen) {
   G.active = 0;
   pthread_mutex_unlock(&g_lock);
 
-  /* swap the file site in the browser for pskSnag's Current Download page.
-   * The time in the address makes the browser load it even when pskSnag's
+  /* swap the file site in the browser for pkgSnag's Current Download page.
+   * The time in the address makes the browser load it even when pkgSnag's
    * page is already open there. */
   if (back) {
     char url[128], msg[200];
@@ -634,7 +634,7 @@ static void watch(unsigned gen) {
     snprintf(url, sizeof(url), "http://127.0.0.1:%d/?t=%ld#current", SERVER_PORT,
              (long)time(NULL));
     int r = open_browser(url, msg, sizeof(msg));
-    glog("back to pskSnag: %s", r == 0 ? "done" : msg);
+    glog("back to pkgSnag: %s", r == 0 ? "done" : msg);
   }
 }
 
@@ -653,7 +653,7 @@ void grab_start(const char *page) {
 
   if (g_log) fclose(g_log);
   g_log = fopen(DATA_DIR "/grab.log", "w");
-  glog("pskSnag %s watching for the link from %s", APP_VERSION, page);
+  glog("pkgSnag %s watching for the link from %s", APP_VERSION, page);
 
   pthread_t th;
   pthread_attr_t at;

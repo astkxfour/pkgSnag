@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pskSnag v@VERSION@</title>
+<title>pkgSnag v@VERSION@</title>
 <link rel="icon" href="/icon.png">
 <style>
 :root{
@@ -184,7 +184,7 @@ input::placeholder,textarea::placeholder{color:var(--dim)}
 </head>
 <body>
 <header>
-  <h1><img src="/icon.png" alt="">pskSnag<span id="ver">v@VERSION@</span></h1>
+  <h1><img src="/icon.png" alt="">pkgSnag<span id="ver">v@VERSION@</span></h1>
   <div id="clock"></div>
 </header>
 <main>
@@ -200,7 +200,7 @@ input::placeholder,textarea::placeholder{color:var(--dim)}
     <div class="panel show" id="p-download">
       <div class="group-title">Download a File</div>
       <div class="row input">
-        <div class="label"><span class="desc">Paste or type the file's link. For several files, put one link on each line. If the site wants you to tick a check box first, use Open in Browser: solve it there and pskSnag catches the download link.</span></div>
+        <div class="label"><span class="desc">Paste or type the file's link. For several files, put one link on each line. If the site wants you to tick a check box first, use Open in Browser: solve it there and pkgSnag catches the download link.</span></div>
         <div class="field">
           <textarea id="url" rows="2" placeholder="https://example.com/file.zip" autocomplete="off" autocapitalize="off" spellcheck="false" data-tvstart></textarea>
         </div>
@@ -258,7 +258,7 @@ input::placeholder,textarea::placeholder{color:var(--dim)}
         </select>
       </div>
       <div class="row">
-        <div class="label">Tries After a Dropped Connection<span class="desc">pskSnag carries on from where it stopped when the server allows that.</span></div>
+        <div class="label">Tries After a Dropped Connection<span class="desc">pkgSnag carries on from where it stopped when the server allows that.</span></div>
         <select id="sRetries">
           <option>0</option><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option>
         </select>
@@ -273,13 +273,13 @@ input::placeholder,textarea::placeholder{color:var(--dim)}
         <span class="switch"><input type="checkbox" id="sKeep"><i></i></span></label>
 
       <div class="group-title">Home Screen</div>
-      <label class="row"><div class="label">Home Screen Icon<span class="desc" id="sIconState">Opens pskSnag in the console's browser.</span></div>
+      <label class="row"><div class="label">Home Screen Icon<span class="desc" id="sIconState">Opens pkgSnag in the console's browser.</span></div>
         <span class="switch"><input type="checkbox" id="sIcon"><i></i></span></label>
 
       <div class="group-title">About</div>
       <div class="row"><div class="label">Version<span class="desc" id="sAbout"></span></div><span class="value">v@VERSION@</span></div>
-      <div class="row"><div class="label">Stop pskSnag<span class="desc">Ends the payload. Downloads that are waiting or half done carry on the next time pskSnag starts.</span></div>
-        <button class="btn danger" id="sQuit">Stop pskSnag</button></div>
+      <div class="row"><div class="label">Stop pkgSnag<span class="desc">Ends the payload. Downloads that are waiting or half done carry on the next time pkgSnag starts.</span></div>
+        <button class="btn danger" id="sQuit">Stop pkgSnag</button></div>
     </div>
   </section>
 </main>
@@ -307,7 +307,7 @@ function post(path,params,quiet){
   return fetch(path,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body})
     .then(function(r){return r.json()})
     .then(function(j){if(j.msg&&(!quiet||!j.ok))toast(j.msg,!j.ok);return j})
-    .catch(function(){toast("Lost contact with pskSnag. Is it still running?",true);return {ok:false}});
+    .catch(function(){toast("Lost contact with pkgSnag. Is it still running?",true);return {ok:false}});
 }
 /* only redraw a list when it changed and nobody is typing in it */
 function setHtml(id,html){
@@ -411,13 +411,13 @@ function startDownload(){
 }
 $("go").onclick=startDownload;
 /* On the console there are two kinds of window. The real browser (where
- * pskSnag sends you back after catching a link) can go to the link itself, and
+ * pkgSnag sends you back after catching a link) can go to the link itself, and
  * asking the system to open the browser from there gives a blank page. The
- * window the home screen icon opens can't leave pskSnag, so there the system
+ * window the home screen icon opens can't leave pkgSnag, so there the system
  * has to open the browser. The page can't tell which it's in, so it tries
  * going there itself and asks the system if it hasn't left after 2 s.
  * From a phone or computer the system always opens the console's browser.
- * Either way pskSnag watches for the download link. */
+ * Either way pkgSnag watches for the download link. */
 var ON_CONSOLE=/PlayStation/i.test(navigator.userAgent), leaving=false;
 window.addEventListener("beforeunload",function(){leaving=true});
 window.addEventListener("pagehide",function(){leaving=true});
@@ -428,7 +428,7 @@ function openInBrowser(){
   /* the browser can't show or save a file, so a file link is downloaded */
   if(looksLikeFile(url)){
     $("url").value=url;
-    toast("That link is the file itself, so pskSnag is downloading it");
+    toast("That link is the file itself, so pkgSnag is downloading it");
     startDownload();
     return;
   }
@@ -447,10 +447,10 @@ function openInBrowser(){
     try{location.href=url}catch(e){}
     setTimeout(function(){
       if(leaving)return;
-      /* still here: this window can't leave pskSnag */
+      /* still here: this window can't leave pkgSnag */
       post("/api/open",{url:url,watch:0},true).then(function(k){
         $("open").disabled=false;
-        if(k.ok){toast("Opened in the console's browser. pskSnag is watching for the download link.");loadHistory();loadState()}
+        if(k.ok){toast("Opened in the console's browser. pkgSnag is watching for the download link.");loadHistory();loadState()}
       });
     },2000);
   });
@@ -514,7 +514,7 @@ function renderCurrent(){
   }).join(""):'<div class="empty">Nothing is waiting. Links added while something downloads wait here.</div>');
   var n=(ST.current?1:0)+ST.queue.length;
   $("b-cur").textContent=n?(ST.current&&ST.current.total>0&&!ST.queue.length?Math.floor(ST.current.done/ST.current.total*100)+"%":n):"";
-  document.title=(ST.current&&ST.current.total>0?Math.floor(ST.current.done/ST.current.total*100)+"% · ":"")+"pskSnag v@VERSION@";
+  document.title=(ST.current&&ST.current.total>0?Math.floor(ST.current.done/ST.current.total*100)+"% · ":"")+"pkgSnag v@VERSION@";
 }
 function loadState(){
   return getJSON("/api/state").then(function(j){
@@ -633,8 +633,8 @@ function loadSettings(){
     $("sExists").value=String(s.if_exists);
     var r=$("sRetries");if(![].some.call(r.options,function(o){return o.value==String(s.retries)}))r.add(new Option(s.retries));r.value=String(s.retries);
     $("sNotify").checked=s.notify;$("sKeep").checked=s.keep_links;$("sIcon").checked=s.home_icon;
-    $("sIconState").textContent="Opens pskSnag in the console's browser."+(s.icon_state?" "+s.icon_state+".":"");
-    $("sAbout").textContent="Port "+s.port+" · open http://"+(location.hostname==="127.0.0.1"?"<PS5 address>":location.hostname)+":"+s.port+" on a phone or PC · pskSnag's own files are in "+s.data_dir;
+    $("sIconState").textContent="Opens pkgSnag in the console's browser."+(s.icon_state?" "+s.icon_state+".":"");
+    $("sAbout").textContent="Port "+s.port+" · open http://"+(location.hostname==="127.0.0.1"?"<PS5 address>":location.hostname)+":"+s.port+" on a phone or PC · pkgSnag's own files are in "+s.data_dir;
     $("saveTo").innerHTML='Files are saved to <b>'+esc(s.save_dir)+'</b>'+(s.free>=0?' ('+esc(fmtSize(s.free))+' free)':'')+'. <a href="#settings" data-goto="settings">Change</a>';
   }).catch(function(){});
 }
@@ -651,7 +651,7 @@ $("sRetries").onchange=function(){saveSetting("retries",this.value)};
 $("sNotify").onchange=function(){saveSetting("notify",this.checked?1:0)};
 $("sKeep").onchange=function(){saveSetting("keep_links",this.checked?1:0)};
 $("sIcon").onchange=function(){saveSetting("home_icon",this.checked?1:0)};
-$("sQuit").onclick=function(){if(armed(this,"Stop pskSnag?"))post("/api/quit",{})};
+$("sQuit").onclick=function(){if(armed(this,"Stop pkgSnag?"))post("/api/quit",{})};
 
 /* ---------- controller: on the PS5 (or with ?tv=1) the D-pad moves between
    buttons, rows and fields; X (Enter) uses them ---------- */

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT
  *
- * pskSnag - downloads files from the internet onto a PS5.
+ * pkgSnag - downloads files from the internet onto a PS5.
  *
  * A payload that serves a web page on port 8892. Open it from the console's
  * browser (the home screen icon does that), or from a phone or PC at
@@ -200,7 +200,7 @@ static void api_open(int fd, const char *body) {
   pthread_mutex_lock(&g_lock);
   if (!ok && watching) grab_stop();
   if (ok && watching)
-    snprintf(msg, sizeof(msg), "%s. pskSnag is watching for the download link.",
+    snprintf(msg, sizeof(msg), "%s. pkgSnag is watching for the download link.",
              launch[0] == '0' ? "Opening the link" : "Opened in the console's browser");
   pthread_mutex_unlock(&g_lock);
   reply_msg(fd, ok, msg);
@@ -225,7 +225,7 @@ static void api_diag(int fd) {
   char *t = malloc(cap);
   if (!t) return;
   o += (size_t)snprintf(t + o, cap - o,
-                        "pskSnag %s\n\nReceive buffer of the last connection: %d KB\n\n"
+                        "pkgSnag %s\n\nReceive buffer of the last connection: %d KB\n\n"
                         "Requests to open the browser:\n",
                         APP_VERSION, g_rcvbuf < 0 ? -1 : g_rcvbuf / 1024);
   open_log_text(t + o, cap - o);
@@ -363,7 +363,7 @@ static void api_downloads(int fd, const char *body) {
 static const struct {
   const char *path, *needs, *label;
 } PRESETS[] = {
-    {FS_ROOT "/data/snag/downloads", NULL, "Internal storage (pskSnag's folder)"},
+    {FS_ROOT "/data/snag/downloads", NULL, "Internal storage (pkgSnag's folder)"},
     {FS_ROOT "/data/downloads", NULL, "Internal storage (/data/downloads)"},
     {FS_ROOT "/mnt/usb0/Snag", FS_ROOT "/mnt/usb0", "USB drive 1"},
     {FS_ROOT "/mnt/usb1/Snag", FS_ROOT "/mnt/usb1", "USB drive 2"},
@@ -545,9 +545,9 @@ static void handle_client(int fd) {
     else if (!strcmp(target, "/api/settings"))
       api_settings_set(fd, body);
     else if (!strcmp(target, "/api/quit")) {
-      reply_msg(fd, 1, "pskSnag has stopped. Load the payload again to start it.");
+      reply_msg(fd, 1, "pkgSnag has stopped. Load the payload again to start it.");
       shutdown(fd, SHUT_WR);
-      notify("pskSnag stopped");
+      notify("pkgSnag stopped");
       usleep(300000);
       exit(0);
     } else
@@ -579,13 +579,13 @@ int main(void) {
   sa.sin_port = htons(SERVER_PORT);
   if (srv < 0 || bind(srv, (struct sockaddr *)&sa, sizeof(sa)) != 0 ||
       listen(srv, 16) != 0) {
-    notify("pskSnag: port %d is in use - is pskSnag already running?", SERVER_PORT);
+    notify("pkgSnag: port %d is in use - is pkgSnag already running?", SERVER_PORT);
     return 1;
   }
 
-  if (net_init() != 0) notify("pskSnag: %s (http:// links still work)", net_tls_error());
+  if (net_init() != 0) notify("pkgSnag: %s (http:// links still work)", net_tls_error());
   dl_init();
-  notify("pskSnag v%s is ready\nOpen it from the home screen, or http://<PS5 address>:%d",
+  notify("pkgSnag v%s is ready\nOpen it from the home screen, or http://<PS5 address>:%d",
          APP_VERSION, SERVER_PORT);
   home_icon_start();
 

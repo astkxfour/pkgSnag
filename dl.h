@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: MIT
- * pskSnag - the download queue */
+ * pkgSnag - the download queue */
 #pragma once
 #include <stddef.h>
 
 #include "cJSON.h"
 
-/* Starts the worker and brings back downloads that were waiting when pskSnag
+/* Starts the worker and brings back downloads that were waiting when pkgSnag
  * last stopped. */
 void dl_init(void);
 

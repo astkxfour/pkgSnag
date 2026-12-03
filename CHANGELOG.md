@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1
+
+- The name is **pkgSnag** (1.7.0 called it pskSnag by mistake): on the
+  page, in notifications, on the home screen icon, and in the payload
+  file's name (pkgSnag-<version>.elf).
+
 ## 1.7.0
 
 - Snag is now called **pskSnag**: on the page, in notifications, on the
